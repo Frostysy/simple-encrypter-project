@@ -101,6 +101,7 @@ while True:
     # PAROOLI KRÜPTEERIMINE
     if event == "Krüpteeri":
         parool = values["-PAROOL-"]
+        keskkond = values["-KESKKOND-"]
 
         if parool == "":
             sg.popup("Sisesta parool!")
@@ -145,7 +146,7 @@ while True:
                 ]
             )
             # põhiaknasse genetud parool ja võti
-            window["-KRÜPTEERING-"].update(krüpteeritud)
+            window["-KRÜPTEERING-"].update(krüpteeritud_parool)
             window["-VÕTI-"].update(võti)
 
     # PAROOLI DEKRÜPTEERIMINE
