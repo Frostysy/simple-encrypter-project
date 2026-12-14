@@ -7,7 +7,7 @@ from tuum.kirjuta_faili import parooli_fail, võtme_fail
 from tuum.eemalda_failist import kustuta_parool
 from tuum.loe_failist import loe_paroolid
 
-sg.theme("DarkBlue2")
+sg.theme("DarkBlue3")
 
 try:
     # Proovib lugeda salevstatud paroolid failidest
