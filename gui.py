@@ -7,7 +7,7 @@ from tuum.kirjuta_faili import parooli_fail, võtme_fail
 from tuum.eemalda_failist import kustuta_parool
 from tuum.loe_failist import loe_paroolid
 
-sg.theme("DarkBlue2")
+sg.theme("DarkBlue3")
 
 try:
     # Proovib lugeda salevstatud paroolid failidest
@@ -27,9 +27,12 @@ krüpteerimise_layout = [
     [sg.Text("Parooli hinnang:")],
     [sg.Text("", key="-HINNANG-", size=(60, 6))],
     [sg.Text("Krüpteeritud parool:")],
-    [sg.Input(key="-KRÜPTEERING-", readonly=True)],
+    [
+        sg.Input(key="-KRÜPTEERING-", readonly=True),
+        sg.Button("Kopeeri", key="-KOPEERI-PAROOL-"),
+    ],
     [sg.Text("Genereeritud võti:")],
-    [sg.Input(key="-VÕTI-", readonly=True)]
+    [sg.Input(key="-VÕTI-", readonly=True), sg.Button("Kopeeri", key="-KOPEERI-VÕTI-")],
 ]
 
 # dekrüpteerimise vahekaardi paigutus
@@ -40,34 +43,41 @@ dekrüpteerimise_layout = [
     [sg.Input(key="-SISENDVÕTI-")],
     [sg.Button("Dekrüpteeri")],
     [sg.Text("Dekrüpteeritud parool:")],
-    [sg.Input(key="-TULEMUS-", readonly=True)]
+    [sg.Input(key="-TULEMUS-", readonly=True)],
 ]
 
 # paroolihalduri vahekaardi paigutus
 paroolihalduri_layout = [
     [sg.Text("Saa ülevaade oma paroolidest")],
-    [sg.Listbox(
-        values=[
-            f"{i[0]} — {i[1]}"
-            for i in salvestatud_paroolid
-        ],
-        size=(60, 5),
-        key="-SALVESTATUD-",
-        select_mode=sg.LISTBOX_SELECT_MODE_SINGLE
-    )],
-    [sg.Button("Võti"), sg.Button("Kustuta")]
+    [
+        sg.Listbox(
+            values=[f"{i[0]} — {i[1]}" for i in salvestatud_paroolid],
+            size=(60, 5),
+            key="-SALVESTATUD-",
+            select_mode=sg.LISTBOX_SELECT_MODE_SINGLE,
+        )
+    ],
+    [
+        sg.Button("Võti"),
+        sg.Button("Kopeeri parool", key="-KOPEERI-SALVESTATUD-"),
+        sg.Button("Kustuta"),
+    ],
 ]
 
 # layout on põhiakna paigutus, koondab 3 vahekaarti + väljumisnupp
 layout = [
-    [sg.TabGroup([
-        [
-            sg.Tab("KRÜPTEERIMINE", krüpteerimise_layout),
-            sg.Tab("DEKRÜPTEERIMINE", dekrüpteerimise_layout),
-            sg.Tab("PAROOLIHALDUR", paroolihalduri_layout)
-        ]
-    ])],
-    [sg.Button("Välju")]
+    [
+        sg.TabGroup(
+            [
+                [
+                    sg.Tab("KRÜPTEERIMINE", krüpteerimise_layout),
+                    sg.Tab("DEKRÜPTEERIMINE", dekrüpteerimise_layout),
+                    sg.Tab("PAROOLIHALDUR", paroolihalduri_layout),
+                ]
+            ]
+        )
+    ],
+    [sg.Button("Välju")],
 ]
 
 # sg.window loob akna
@@ -146,14 +156,37 @@ while True:
             salvestatud_paroolid = loe_paroolid()
             # uuendab salvestatud paroolide järjendit aknas
             window["-SALVESTATUD-"].update(
-                values=[
-                    f"{i[0]} — {i[1]}"
-                    for i in salvestatud_paroolid
-                ]
+                values=[f"{i[0]} — {i[1]}" for i in salvestatud_paroolid]
             )
             # põhiaknasse genetud parool ja võti
             window["-KRÜPTEERING-"].update(krüpteeritud_parool)
             window["-VÕTI-"].update(võti)
+
+    # KRÜTEERITUD PAROOLI KOPEERIMINE
+    if event == "-KOPEERI-PAROOL-":
+        if values["-KRÜPTEERING-"] != "":
+            sg.clipboard_set(values["-KRÜPTEERING-"])
+            sg.popup_quick_message(
+                "Parool kopeeritud!",
+                auto_close_duration=1,
+                background_color="darkgreen",
+                text_color="white",
+            )
+        else:
+            sg.popup("Krüpteeri esmalt parool!")
+
+    # VÕTME KOPEERIMINE
+    if event == "-KOPEERI-VÕTI-":
+        if values["-VÕTI-"] != "":
+            sg.clipboard_set(values["-VÕTI-"])
+            sg.popup_quick_message(
+                "Võti kopeeritud!",
+                auto_close_duration=1,
+                background_color="darkgreen",
+                text_color="white",
+            )
+        else:
+            sg.popup("Genereeri esmalt võti!")
 
     # PAROOLI DEKRÜPTEERIMINE
     if event == "Dekrüpteeri":
@@ -170,6 +203,25 @@ while True:
             window["-TULEMUS-"].update(tulemus)
 
     # PAROOLIHALDUR
+    # SALVESTATUD KRÜPTEERITUD PAROOLI KOPEERIMINE
+    if event == "-KOPEERI-SALVESTATUD-":
+        indeksid = window["-SALVESTATUD-"].get_indexes()
+
+        if not indeksid:
+            sg.popup("Vali parool!")
+        else:
+            indeks = indeksid[0]
+            keskkond, krüpteeritud, võti = salvestatud_paroolid[indeks]
+
+            sg.clipboard_set(krüpteeritud)
+            sg.popup_quick_message(
+                "Parool kopeeritud!",
+                auto_close_duration=1,
+                background_color="darkgreen",
+                text_color="white",
+            )
+
+    # SALVESTATUD VÕTME KOPEERIMINE
     if event == "Võti":
         indeksid = window["-SALVESTATUD-"].get_indexes()
 
@@ -177,15 +229,36 @@ while True:
             sg.popup("Vali parool!")
         else:
             indeks = indeksid[0]
-
             keskkond, krüpteeritud, võti = salvestatud_paroolid[indeks]
 
-            sg.popup(
-                f"Keskkond: {keskkond}",
-                f"Võti: {võti}",
-                title="Krüpteerimisvõti"
-            )
-    
+            # Võtme hüpikakna paigutus
+            võtme_layout = [
+                [sg.Text(f"Keskkond: {keskkond}")],
+                [sg.Text("Krüpteerimisvõti:")],
+                [sg.Input(võti, readonly=True, size=(65, 1))],
+                [sg.Button("Kopeeri võti"), sg.Button("Sulge")],
+            ]
+
+            popup_window = sg.Window("Krüpteerimisvõti", võtme_layout, modal=True)
+
+            # Hüpikakna sündmuste tsükkel
+            while True:
+                vastus, _ = popup_window.read()
+
+                if vastus == sg.WIN_CLOSED or vastus == "Sulge":
+                    break
+
+                if vastus == "Kopeeri võti":
+                    sg.clipboard_set(võti)
+                    sg.popup_quick_message(
+                        "Võti kopeeritud!",
+                        auto_close_duration=1,
+                        background_color="darkgreen",
+                        text_color="white",
+                    )
+
+            popup_window.close()
+
     if event == "Kustuta":
         indeksid = window["-SALVESTATUD-"].get_indexes()
 
@@ -198,7 +271,7 @@ while True:
             vastus = sg.popup(
                 f"Kas soovid kustutada keskkonna {keskkond} parooli?",
                 title="Parooli kustutamine",
-                custom_text=("Kustuta", "Loobu")
+                custom_text=("Kustuta", "Loobu"),
             )
 
             if vastus == "Kustuta":
@@ -207,10 +280,7 @@ while True:
                 salvestatud_paroolid = loe_paroolid()
 
                 window["-SALVESTATUD-"].update(
-                    values=[
-                        f"{i[0]} — {i[1]}"
-                        for i in salvestatud_paroolid
-                    ]
+                    values=[f"{i[0]} — {i[1]}" for i in salvestatud_paroolid]
                 )
 
 
