@@ -143,7 +143,7 @@ while True:
                 # salvestab valiku
                 vastus, values = popup_window.read()
 
-                popup_window.close()
+               
 
                 if vastus != "Jätka krüpteerimisega":
                     continue

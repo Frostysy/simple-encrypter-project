@@ -15,7 +15,4 @@ def loo_võti():
         täht = secrets.choice(tähestik)
         võti += täht
 
-    sleep(1)
-    print("- Genereerisin unikaalse võtme")
-
     return võti

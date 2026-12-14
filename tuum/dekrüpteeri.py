@@ -16,6 +16,4 @@ def dekrüpteeri(encrypted_pass, key):
 
         originaal_parool += tähestik[uue_tähe_index]
 
-    sleep(1)
-    print("- Dekrüpteerisin parooli")
     return originaal_parool

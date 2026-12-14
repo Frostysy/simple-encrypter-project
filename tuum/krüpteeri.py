@@ -9,15 +9,17 @@ def krüpteeri(password, key):
 
     for i in range(len(password)):
 
-        password_index_tähestikus = tähestik.index(password[i])
-        key_index_tähestikus = tähestik.index(key[i])
+        # tähestik: abcdefg12345ABCDEFG
+        # parool: faad3
+        # 5ba4a.......
+
+
+        password_index_tähestikus = tähestik.index(password[i])  # 5
+        key_index_tähestikus = tähestik.index(key[i]) # 11
 
         uue_tähe_index = (password_index_tähestikus +
-                          key_index_tähestikus) % len(tähestik)
+                          key_index_tähestikus) % len(tähestik) # 16 "E"
 
         krüpteeritud_parool += tähestik[uue_tähe_index]
-
-    sleep(1)
-    print("- Krüpteerisin parooli")
 
     return krüpteeritud_parool
